@@ -1,0 +1,149 @@
+.session {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  padding: max(8px, env(safe-area-inset-top)) 0
+    max(16px, env(safe-area-inset-bottom));
+  color: #fafafa;
+  --quiet: #b4b6bb;
+}
+.session button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 10px;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+.session button[hidden] {
+  display: none;
+}
+.session button:active {
+  opacity: 0.65;
+}
+.session-head,
+.session-track,
+.session [data-effort] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.session-head {
+  justify-content: space-between;
+  font-size: 15px;
+}
+.session-track {
+  margin: 10px 0 clamp(12px, 3vh, 32px);
+}
+.session-track i {
+  height: 4px;
+  flex: 1;
+  background: linear-gradient(
+    to right,
+    var(--lime) var(--fill, 0%),
+    #36383b var(--fill, 0%)
+  );
+}
+.session [data-status] {
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--lime);
+}
+.session [data-clock] {
+  font:
+    600 min(14dvh, 27vw, 140px)/1.16 Oswald,
+    sans-serif;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.session-view {
+  flex: 1;
+  min-height: 220px;
+  position: relative;
+  margin: 10px 0;
+}
+.session [data-coach] {
+  position: absolute;
+  inset: 0;
+}
+.session [data-speed] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border-radius: 24px;
+  min-width: 54px;
+  background: #26282ae8;
+  font-size: 14px;
+}
+.session [data-title] {
+  font:
+    600 clamp(24px, 4dvh, 40px)/1.2 Oswald,
+    sans-serif;
+  text-transform: uppercase;
+}
+.session [data-tip] {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--quiet);
+  margin: 10px auto;
+  max-width: 38ch;
+}
+.session [data-actions] {
+  margin-top: 8px;
+}
+.session [data-pause] {
+  width: 100%;
+  background: var(--lime);
+  color: #101113;
+  border-radius: 16px;
+  min-height: 64px;
+  font-size: 19px;
+}
+.session [data-pause] svg {
+  fill: currentColor;
+}
+.session [data-discard] {
+  color: #ffa798;
+}
+.session-result {
+  justify-content: center;
+  gap: 12px;
+}
+.session-result [data-success] svg {
+  width: 52px;
+  height: 52px;
+  color: var(--lime);
+}
+.session-result h2 {
+  margin: 28px 0 0;
+  font-size: 22px;
+}
+.session [data-effort] button {
+  flex: 1;
+  min-height: 60px;
+  background: #27292d;
+  border-radius: 12px;
+}
+.session [data-effort] button:focus-visible {
+  outline: 2px solid var(--lime);
+}
+@media (max-height: 700px) {
+  .session-view {
+    min-height: 165px;
+  }
+  .session [data-tip] {
+    font-size: 13px;
+    margin: 6px auto;
+  }
+  .session [data-pause] {
+    min-height: 52px;
+  }
+}

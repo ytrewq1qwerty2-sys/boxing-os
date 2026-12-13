@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.pnpm-store/
+.studio/
+.agents/
+.codex/
+.env*
+.DS_Store
+screenshots/
+*.zip

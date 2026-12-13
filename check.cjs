@@ -1,0 +1,116 @@
+const { chromium, webkit } = require('playwright')
+const assert = require('node:assert/strict')
+;(async () => {
+  const engine = process.env.WEBKIT ? webkit : chromium
+  const b = await engine.launch({
+    executablePath: process.env.BROWSER_PATH,
+    args: engine === chromium ? ['--enable-unsafe-swiftshader'] : [],
+  })
+  const { preview } = await import('vite')
+  const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
+  const dir = process.env.WEBKIT ? 'screenshots/webkit' : 'screenshots'
+  require('node:fs').mkdirSync(dir, { recursive: true })
+  try {
+    const p = await b.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    })
+    const errors = []
+    p.on('pageerror', (e) => {
+      errors.push(e)
+      console.error(e)
+    })
+    p.setDefaultTimeout(4500)
+    const click = (name) => p.getByText(name, { exact: true }).first().click()
+    const shot = async (n) => {
+      await p.waitForTimeout(330)
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        n,
+      )
+      await p.screenshot({ path: dir + '/' + n + '.png', fullPage: false })
+      console.log(n)
+    }
+    await p.goto(server.resolvedUrls.local[0])
+    await p.waitForSelector('canvas')
+    await shot('home')
+    await p.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+    await p.waitForFunction(() => !!navigator.serviceWorker.controller)
+    await server.close()
+    if (engine === chromium) await p.context().setOffline(true)
+    await p.reload()
+    await p.waitForSelector('canvas')
+    console.log('offline OK')
+    await click('Школа')
+    await shot('school')
+    await click('Библиотека')
+    await click('Удары')
+    await shot('library')
+    await click('Джеб')
+    await p.locator('.step').nth(2).click()
+    await shot('jab')
+    await click('Сбоку')
+    await click('Левой вперёд')
+    await shot('side')
+    await click('Школа бокса')
+    await click('Стойка и ноги')
+    await click('Шаг вперёд')
+    await click('Сверху')
+    await p.locator('.step').nth(2).click()
+    await shot('feet')
+    await click('Завершить урок')
+    await click('Школа бокса')
+    await click('В паре')
+    await click('Джеб и блок')
+    await p.locator('.step').nth(2).click()
+    await shot('pair')
+    await click('Тренировки')
+    await shot('workouts')
+    await click('Бой с тенью')
+    await shot('detail')
+    await click('Назад')
+    await click('Собрать тренировку')
+    await p.locator('#work').fill('10')
+    await p.locator('#rest').fill('5')
+    await click('Добавить раунд')
+    await p.locator('.rounds select').last().selectOption({ index: 8 })
+    await shot('builder')
+    await click('Сохранить в «Мои»')
+    await click('Мои раунды')
+    await click('Начать')
+    await click('Пауза')
+    await click('Продолжить')
+    await p.waitForTimeout(5500)
+    await shot('timer')
+    await p.locator('[data-skip]').click({ timeout: 15000 })
+    await p.getByText('В меру').waitFor({ timeout: 15000 })
+    await shot('result')
+    await click('В меру')
+    await shot('profile')
+    await p.getByLabel('Настройки').click()
+    await shot('settings')
+    await click('Сохранить')
+    await p.reload()
+    await click('Мой план')
+    await shot('plan')
+    await click('Главная')
+    await click('Реакция')
+    await shot('reaction')
+    await click('Начать')
+    await click('Сейчас!')
+    await click('Главная')
+    await click('Тактика')
+    await shot('tactics')
+    await p.locator('.answer').first().click()
+    await click('Дальше')
+    await click('Профиль')
+    assert.match(await p.locator('main').innerText(), /Мои раунды/)
+    assert.deepEqual(errors, [])
+  } finally {
+    await b.close()
+    if (server.httpServer.listening) await server.close()
+  }
+})()
